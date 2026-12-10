@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Gmail - masowe pobieranie i druk zalacznikow (Booking.com)
 // @namespace    iai.idobooking.support
-// @version      3.6.0
+// @version      3.7.0
 // @description  Wyszukuje w Gmailu faktury Booking.com albo raporty rozliczen rezerwacji z IdoBooking, pokazuje kazdy mail z jego statusem, drukuje i zapisuje tylko to, co zaznaczysz
 // @author       Support IdoBooking
 // @match        https://mail.google.com/*
@@ -20,7 +20,8 @@
 
 /* eslint-disable no-console */
 /*
- * 3.6.0
+ * 3.7.0
+ *  - nowa opcja "Faktury (KSeF, od dowolnego nadawcy)": zwykle faktury od roznych firm (PDF), dowolna nazwa pliku.
  *  - debuger (czarna skrzynka) zawsze wlaczony: kazdy krok zapisany w pamieci przegladarki (przetrwa F5),
  *    przycisk "Raport debugera" kopiuje wszystko do schowka (adresy e-mail maskowane).
  * 3.5.1
@@ -90,7 +91,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '3.6.0';
+  const VERSION = '3.7.0';
   const P = 'gmx';
 
   // rodzaje wyszukiwania; monthShift = o ile miesiecy pozniej przychodzi mail niz okres, ktorego dotyczy
@@ -102,6 +103,17 @@
       monthShift: 1, monthLabel: 'Faktury za miesiac', defMonth: true,
       monthTip: 'Miesiac, ktorego dotyczy faktura. Booking.com wysyla ja na poczatku nastepnego miesiaca, wiec skrypt sam przeszukuje maile z nastepnego miesiaca. Pola "od - do" to daty przyjscia maila.',
       title: 'Faktury Booking.com', base: 'booking_faktury',
+    },
+    ksef: {
+      label: 'Faktury (KSeF, od dowolnego nadawcy)', from: '', subj: '', fname: '',
+      // zwykle faktury kosztowe/sprzedazowe od roznych firm - nadawca dowolny; Gmail nie odmienia,
+      // stad kilka form slowa; nazwa pliku dowolna (FV_123.pdf, 2026_11_xx.pdf), wiec bez filtra nazwy
+      extra: '(faktura OR faktury OR fakture OR fakturę OR "faktura VAT" OR e-faktura OR KSeF OR invoice'
+        + ' OR filename:faktura OR filename:fv OR filename:fa OR filename:ksef OR filename:invoice)',
+      loose: '(faktura OR faktury OR fakturę OR KSeF OR invoice OR FV)',
+      monthShift: 0, monthLabel: 'Maile z miesiaca', defMonth: true,
+      monthTip: 'Miesiac, w ktorym przyszedl mail z faktura. Nadawca dowolny - mozesz wpisac konkretna firme w polu "Nadawca".',
+      title: 'Faktury KSeF', base: 'faktury_ksef',
     },
     raporty: {
       label: 'Raporty rozliczen rezerwacji (IdoBooking)', from: '', subj: '', fname: 'idobookingreport|raport|rozlicz',
